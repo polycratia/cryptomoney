@@ -6,8 +6,8 @@ and wei units, parsing and formatting.
 ## Status
 
 The core value objects (`Asset`, `Money`), the asset registry, arithmetic, base
-unit conversion, allocation, conversion at a rate, parsing and formatting are
-implemented.
+unit conversion, allocation, totals, conversion at a rate, parsing and
+formatting are implemented.
 
 ## Usage
 
@@ -128,9 +128,11 @@ the division, `split` works in base units and hands the remainder to the first
 shares:
 
 ```python
+from cryptomoney import BTC, Money, total
+
 shares = Money("0.00000010", BTC).split(3)
 [str(share) for share in shares]   # ['0.00000004 BTC', '0.00000003 BTC', '0.00000003 BTC']
-sum(shares[1:], shares[0])         # 0.00000010 BTC
+total(shares)                      # 0.00000010 BTC
 ```
 
 ## Allocation
@@ -153,6 +155,29 @@ A weight of zero always gets zero, even while a remainder is still being handed
 out. `split(parts)` is `allocate([1] * parts)`. Weights that cannot describe a
 division are refused rather than guessed: an empty sequence, a negative weight
 and weights that are all zero each raise.
+
+## Totals
+
+`total` adds up many amounts of one asset. The built-in `sum` starts from the
+integer `0` and `Money` refuses to add an integer, so the sum of a list is its
+own function rather than a convention repeated at every call site:
+
+```python
+from cryptomoney import BTC, ETH, Money, total
+
+shares = Money("0.00000010", BTC).split(3)
+
+total(shares)                               # 0.00000010 BTC
+total([], asset=BTC)                        # 0.00000000 BTC
+total([])                                   # ValueError, the asset is unknown
+total([Money("1", BTC), Money("1", ETH)])   # CurrencyMismatch
+```
+
+The addition happens in a context wide enough for every digit of every amount,
+so a balance in wei keeps its smallest units however long the list is. The
+asset comes from the amounts themselves; `asset=` names it instead, which is
+what an iterable that may be empty needs, and it is then the asset every amount
+is checked against.
 
 ## The rounding contract
 

@@ -16,6 +16,7 @@ from .registry import (
     AssetRegistry,
     UnknownAsset,
 )
+from .totals import total
 from .units import from_satoshi, from_wei, to_satoshi, to_wei
 
 __all__ = [
@@ -41,6 +42,7 @@ __all__ = [
     "parse_money",
     "to_satoshi",
     "to_wei",
+    "total",
 ]
 
 __version__ = "0.1.0"
